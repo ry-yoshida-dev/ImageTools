@@ -7,7 +7,7 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-20T23:41:59.955768Z"
+exclude-newer = "2026-12-20T23:44:29.050694Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
@@ -226,7 +226,7 @@ wheels = [
 
 [[package]]
 name = "image-tools"
-version = "0.1.0"
+version = "0.1.1"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },

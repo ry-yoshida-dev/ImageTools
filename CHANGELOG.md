@@ -7,6 +7,8 @@ the API.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-28
+
 ### Fixed
 
 - `from image_tools import ImageSize` loads neither PyTorch nor OpenCV; the resizers load them on first use.
