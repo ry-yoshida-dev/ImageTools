@@ -15,9 +15,9 @@ from image_container import (
     PILImageContainer,
     TensorImageContainer,
 )
-from image_size import ImageSize
 from PIL import Image
 
+from ..size import ImageSize
 from .interpolation import Interpolation
 from .pil_pixels import PILPixels
 from .placement import ImagePlacement

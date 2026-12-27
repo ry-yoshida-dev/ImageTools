@@ -1,6 +1,6 @@
 from enum import StrEnum
 
-from image_size import ImageSize
+from ..size import ImageSize
 
 
 class SizeRounding(StrEnum):

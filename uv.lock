@@ -7,11 +7,10 @@ resolution-markers = [
 ]
 
 [options]
-exclude-newer = "2026-12-20T23:27:57.656433Z"
+exclude-newer = "2026-12-20T23:35:36.681606Z"
 exclude-newer-span = "P7D"
 
 [options.exclude-newer-package]
-image-size = false
 array-type = false
 dataclass-initializer = false
 image-container = false
@@ -226,13 +225,12 @@ wheels = [
 ]
 
 [[package]]
-name = "image-functions"
+name = "image-tools"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "array-type" },
     { name = "image-container" },
-    { name = "image-size" },
     { name = "numpy" },
     { name = "opencv-contrib-python" },
     { name = "pillow" },
@@ -252,7 +250,6 @@ dev = [
 requires-dist = [
     { name = "array-type", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "image-container", specifier = ">=0.4.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
-    { name = "image-size", specifier = ">=0.1.0", index = "https://ry-yoshida-dev.github.io/python-index/simple/" },
     { name = "numpy", specifier = ">=2.2" },
     { name = "opencv-contrib-python", specifier = ">=4.9" },
     { name = "pillow", specifier = ">=10.1" },
@@ -266,18 +263,6 @@ dev = [
     { name = "mypy" },
     { name = "pytest" },
     { name = "ruff" },
-]
-
-[[package]]
-name = "image-size"
-version = "0.1.0"
-source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
-dependencies = [
-    { name = "pillow" },
-]
-sdist = { url = "https://github.com/ry-yoshida-dev/ImageSize/releases/download/v0.1.0/image_size-0.1.0.tar.gz", hash = "sha256:23bd14ae753c2b9d2587a6cfab71bc3dec12833dd81980d4cad93419d9a801ef" }
-wheels = [
-    { url = "https://github.com/ry-yoshida-dev/ImageSize/releases/download/v0.1.0/image_size-0.1.0-py3-none-any.whl", hash = "sha256:4797f213bdcc367767387c7e9027505481d993f37a2a3b747472bd2ba9d602fc" },
 ]
 
 [[package]]

@@ -9,6 +9,7 @@ the API.
 
 ### Added
 
+- `ImageSize`, moved here from the package `image-size`.
 - `FixedScaleResizer`, `FixedSizeResizer`, `LongSideResizer`, `ShortSideResizer` and `PaddedResizer`, for PIL images, the
   containers of `image_container`, NumPy arrays and PyTorch tensors.
 - `ImagePlacement`, which maps coordinates between an image and its resized version.

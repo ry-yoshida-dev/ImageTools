@@ -1,8 +1,8 @@
-# ImageFunctions
+# ImageTools
 
 ## Overview
 
-`image_functions` holds operations on images that do not depend on what the images are for. They take PIL images, the containers of [ImageContainer](https://github.com/ry-yoshida-dev/ImageContainer), NumPy arrays of shape (H, W) or (H, W, C) and PyTorch tensors of shape (..., C, H, W), and return the same type; tensors stay on their device.
+`image_tools` holds what every package that works with images needs, whatever the images are for: `ImageSize`, the validated width and height of an image, and resizing. The resizers take PIL images, the containers of [ImageContainer](https://github.com/ry-yoshida-dev/ImageContainer), NumPy arrays of shape (H, W) or (H, W, C) and PyTorch tensors of shape (..., C, H, W), and return the same type; tensors stay on their device.
 
 | Resizer | Size of the result | Aspect ratio |
 | ------- | ------------------ | ------------ |
@@ -17,15 +17,13 @@
 Requires Python 3.12+.
 
 ```bash
-pip install image-functions --extra-index-url https://ry-yoshida-dev.github.io/python-index/simple/
+pip install image-tools --extra-index-url https://ry-yoshida-dev.github.io/python-index/simple/
 ```
 
 ## Usage
 
 ```python
-from image_size import ImageSize
-
-from image_functions import FixedScaleResizer, Interpolation, PaddedResizer
+from image_tools import FixedScaleResizer, ImageSize, Interpolation, PaddedResizer
 
 half = FixedScaleResizer(scale=0.5, interpolation=Interpolation.AREA).resize(image)  # PIL in, PIL out
 
@@ -35,6 +33,8 @@ batch = resizer.resize_batch(images)  # PIL images or containers of any sizes ->
 
 PIL images and arrays are resized by OpenCV, tensors by PyTorch on their device, so their pixels can differ slightly.
 
+`ImageSize.from_image` reads the size of a PIL image.
+
 Map a point found in a resized image back:
 
 ```python
@@ -42,4 +42,4 @@ place = resizer.placement(ImageSize(width=1920, height=1080))
 x, y = (x - place.left) / place.scale_x, (y - place.top) / place.scale_y
 ```
 
-See [resizing](src/image_functions/resizing/README.md).
+See [resizing](src/image_tools/resizing/README.md).

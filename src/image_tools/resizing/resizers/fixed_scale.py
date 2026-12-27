@@ -2,8 +2,7 @@ import math
 from dataclasses import dataclass
 from typing import override
 
-from image_size import ImageSize
-
+from ...size import ImageSize
 from ..placement import ImagePlacement
 from ..resizer import ImageResizer
 from ..size_rounding import SizeRounding

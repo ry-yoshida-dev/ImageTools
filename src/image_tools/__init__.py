@@ -10,6 +10,7 @@ from .resizing import (
     ShortSideResizer,
     SizeRounding,
 )
+from .size import ImageSize
 
 __all__ = [
     "ContentPosition",
@@ -17,6 +18,7 @@ __all__ = [
     "FixedSizeResizer",
     "ImagePlacement",
     "ImageResizer",
+    "ImageSize",
     "Interpolation",
     "LongSideResizer",
     "PaddedResizer",

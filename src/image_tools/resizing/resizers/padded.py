@@ -4,8 +4,8 @@ from typing import override
 import numpy as np
 import torch
 from array_type import NumericArray
-from image_size import ImageSize
 
+from ...size import ImageSize
 from ..content_position import ContentPosition
 from ..placement import ImagePlacement
 from ..resizer import ImageResizer

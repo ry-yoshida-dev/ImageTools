@@ -9,13 +9,13 @@ from image_container import (
     PILImageContainer,
     TensorImageContainer,
 )
-from image_size import ImageSize
 from PIL import Image
 
-from image_functions import (
+from image_tools import (
     ContentPosition,
     FixedScaleResizer,
     FixedSizeResizer,
+    ImageSize,
     Interpolation,
     PaddedResizer,
 )

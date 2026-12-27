@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from image_size import ImageSize
+from ..size import ImageSize
 
 
 @dataclass(frozen=True, kw_only=True)

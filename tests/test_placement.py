@@ -1,13 +1,13 @@
 import pytest
 from dataclass_initializer import DataclassInitializer
-from image_size import ImageSize
 
-from image_functions import (
+from image_tools import (
     ContentPosition,
     FixedScaleResizer,
     FixedSizeResizer,
     ImagePlacement,
     ImageResizer,
+    ImageSize,
     Interpolation,
     LongSideResizer,
     PaddedResizer,
