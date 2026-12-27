@@ -1,0 +1,14 @@
+# Changelog
+
+All notable changes are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
+[Semantic Versioning](https://semver.org/); before 1.0.0, a minor version may break
+the API.
+
+## [Unreleased]
+
+### Added
+
+- `FixedScaleResizer`, `FixedSizeResizer`, `LongSideResizer`, `ShortSideResizer` and `PaddedResizer`, for PIL images, the
+  containers of `image_container`, NumPy arrays and PyTorch tensors.
+- `ImagePlacement`, which maps coordinates between an image and its resized version.
