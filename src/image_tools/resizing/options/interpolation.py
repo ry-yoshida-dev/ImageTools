@@ -6,7 +6,7 @@ import numpy as np
 import torch
 from array_type import NumericArray
 
-from ..size import ImageSize
+from ...size import ImageSize
 
 
 class Interpolation(StrEnum):

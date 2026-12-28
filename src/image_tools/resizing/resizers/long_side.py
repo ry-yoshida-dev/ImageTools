@@ -2,9 +2,9 @@ from dataclasses import dataclass
 from typing import override
 
 from ...size import ImageSize
+from ..options import SizeRounding
 from ..placement import ImagePlacement
 from ..resizer import ImageResizer
-from ..size_rounding import SizeRounding
 
 
 @dataclass(frozen=True, kw_only=True)

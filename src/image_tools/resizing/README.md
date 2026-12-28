@@ -10,8 +10,6 @@ Resizing of images by a rule. A resizer is a dataclass of its rule; `resize` tak
 | --------- | ----------- |
 | [resizer.py](./resizer.py) | `ImageResizer`, the abstract base class. |
 | [resizers/](./resizers/README.md) | A resizer for each rule. |
+| [options/](./options/README.md) | Choices a resizer is made with: interpolation, rounding and position. |
 | [placement.py](./placement.py) | `ImagePlacement`, where an image lies in its resized version. |
-| [interpolation.py](./interpolation.py) | `Interpolation`, how pixels are computed. |
 | [pil_pixels.py](./pil_pixels.py) | `PILPixels`, the pixels of PIL images as arrays, and back. |
-| [size_rounding.py](./size_rounding.py) | `SizeRounding`, how a side becomes a whole number of pixels. |
-| [content_position.py](./content_position.py) | `ContentPosition`, where an image lies in a larger frame. |

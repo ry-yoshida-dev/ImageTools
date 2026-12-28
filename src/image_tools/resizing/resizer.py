@@ -18,7 +18,7 @@ from image_container import (
 from PIL import Image
 
 from ..size import ImageSize
-from .interpolation import Interpolation
+from .options import Interpolation
 from .pil_pixels import PILPixels
 from .placement import ImagePlacement
 

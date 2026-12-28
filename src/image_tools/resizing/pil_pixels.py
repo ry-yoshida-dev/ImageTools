@@ -2,7 +2,7 @@ import numpy as np
 from array_type import NumericArray
 from PIL import Image
 
-from .interpolation import Interpolation
+from .options import Interpolation
 
 
 class PILPixels:

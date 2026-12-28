@@ -6,10 +6,9 @@ import torch
 from array_type import NumericArray
 
 from ...size import ImageSize
-from ..content_position import ContentPosition
+from ..options import ContentPosition, SizeRounding
 from ..placement import ImagePlacement
 from ..resizer import ImageResizer
-from ..size_rounding import SizeRounding
 
 
 @dataclass(frozen=True, kw_only=True)
