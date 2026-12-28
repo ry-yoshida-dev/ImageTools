@@ -149,7 +149,15 @@ class ResamplingCropper:
         -------
         torch.Tensor
             ``float32`` crops of shape (N, 3, height, width) with whole values from 0 to 255.
+
+        Raises
+        ------
+        IndexError
+            If an image index is negative or not below the number of images. Only indices on the CPU are checked, so
+            that the host never waits for a device.
         """
+        if image_indices.device.type == "cpu" and bool(((image_indices < 0) | (image_indices >= len(images))).any()):
+            raise IndexError(f"image_indices must be from 0 to {len(images) - 1}. got {image_indices.numpy()}")
         if isinstance(images, ImageBatch):
             to_image: torch.Tensor = regions.crop_to_image(self.size, self.alignment)
             return TorchSampler.sample(images, image_indices, to_image, self.size, self.fill_value)

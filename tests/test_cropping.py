@@ -85,15 +85,14 @@ def test_boxes_without_a_visible_part_keep_one_pixel() -> None:
         [-9.0, -9.0, -4.0, -4.0],
         [500.0, 500.0, 600.0, 600.0],
         [7.0, 5.0, 7.0, 5.0],
-        [math.nan, math.nan, math.nan, math.nan],
         [-math.inf, -math.inf, math.inf, math.inf],
     ]
     crops: list[torch.Tensor] = WholePixelCropper.crop(
         ImageBatch.from_tensors([image]),
         Boxes2D(torch.tensor(corners), Box2DFormat.XYXY),
-        torch.zeros(5, dtype=torch.int64),
+        torch.zeros(4, dtype=torch.int64),
     )
-    expected: list[torch.Tensor] = [image[:, :1, :1], image[:, -1:, -1:], image[:, 5:6, 7:8], image[:, :1, :1], image]
+    expected: list[torch.Tensor] = [image[:, :1, :1], image[:, -1:, -1:], image[:, 5:6, 7:8], image]
     for crop, pixels in zip(crops, expected, strict=True):
         assert torch.equal(crop, pixels)
 
@@ -107,6 +106,26 @@ def test_whole_pixel_crops_need_an_image_index_per_box() -> None:
 def test_whole_pixel_crops_refuse_an_index_without_an_image(index: int) -> None:
     with pytest.raises(IndexError, match="image_indices"):
         WholePixelCropper.crop(ImageBatch.from_tensors(image_tensors()), boxes(), torch.tensor([0, 1, 2, index, 0]))
+
+
+def test_whole_pixel_crops_refuse_boxes_that_are_not_numbers() -> None:
+    corners: torch.Tensor = torch.tensor([[0.0, 0.0, 4.0, 4.0], [0.0, math.nan, 4.0, 4.0]])
+    with pytest.raises(ValueError, match=r"nan in rows \[1\]"):
+        WholePixelCropper.crop(
+            ImageBatch.from_tensors(image_tensors()), Boxes2D(corners, Box2DFormat.XYXY), torch.tensor([0, 1])
+        )
+
+
+@pytest.mark.parametrize("dtype", [torch.float16, torch.bfloat16])
+def test_boxes_of_half_precision_keep_their_image(dtype: torch.dtype) -> None:
+    count: int = 2051
+    values: torch.Tensor = (torch.arange(count) % 251).to(torch.uint8)
+    batch: ImageBatch = ImageBatch.from_tensor(values[:, None, None, None].expand(count, 3, 2, 2))
+    corners: torch.Tensor = torch.tensor([[0.0, 0.0, 2.0, 2.0]], dtype=dtype).expand(2, 4)
+    crops: list[torch.Tensor] = WholePixelCropper.crop(
+        batch, Boxes2D(corners, Box2DFormat.XYXY), torch.tensor([257, 2049])
+    )
+    assert [int(crop[0, 0, 0]) for crop in crops] == [257 % 251, 2049 % 251]
 
 
 @pytest.mark.parametrize("alignment", list(CropAlignment))
@@ -208,6 +227,31 @@ def test_padding_a_batch_changes_no_crop() -> None:
     expected: torch.Tensor = TorchSampler.sample(even, indices, to_image, SIZE)
     torch.testing.assert_close(TorchSampler.sample(padded, indices, to_image, SIZE), expected, rtol=0.0, atol=1.0)
     assert TorchSampler.sample(even, indices[:0], to_image[:0], SIZE).shape == (0, 3, SIZE.height, SIZE.width)
+
+
+def test_the_number_of_images_changes_no_crop() -> None:
+    pixels: torch.Tensor = torch.randint(0, 256, (1, 3, 1080, 64), dtype=torch.uint8)
+    to_image: torch.Tensor = torch.tensor([[[0.2, 0.0, 11.3], [0.0, 0.25, 670.7]]], dtype=torch.float64)
+    alone: torch.Tensor = TorchSampler.sample(ImageBatch.from_tensor(pixels), torch.tensor([0]), to_image, SIZE)
+    many: ImageBatch = ImageBatch.from_tensor(pixels.expand(500, -1, -1, -1))
+    assert torch.equal(TorchSampler.sample(many, torch.tensor([499]), to_image, SIZE), alone)
+
+
+@pytest.mark.parametrize("value", [math.nan, math.inf, 1e30])
+def test_regions_nowhere_in_the_image_are_filled(value: float) -> None:
+    batch: ImageBatch = ImageBatch.from_tensors(image_tensors())
+    to_image: torch.Tensor = torch.tensor([[[1.0, 0.0, value], [0.0, 1.0, 0.0]]])
+    assert bool((TorchSampler.sample(batch, torch.tensor([1]), to_image, SIZE, 114.0) == 114.0).all())
+
+
+@pytest.mark.parametrize("library", list(SamplingLibrary))
+@pytest.mark.parametrize("index", [-1, 1])
+def test_resampled_crops_refuse_an_index_without_an_image(library: SamplingLibrary, index: int) -> None:
+    cropper: ResamplingCropper = ResamplingCropper(size=SIZE, library=library)
+    loaded: LoadedImages = cropper.load([Image.fromarray(smooth_images()[0])], torch.device("cpu"))
+    regions: CropRegions = CropRegions(center=torch.tensor([[27.0, 37.0]]), scale=torch.tensor([[48.0, 64.0]]))
+    with pytest.raises(IndexError, match="image_indices"):
+        cropper.crop(loaded, regions, torch.tensor([index]), torch.device("cpu"))
 
 
 @pytest.mark.parametrize("library", list(SamplingLibrary))

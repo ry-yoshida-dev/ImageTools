@@ -7,6 +7,20 @@ the API.
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `WholePixelCropper.crop` raises `ValueError` for boxes with coordinates that are not numbers, which gave
+  the pixel at the top left of the image.
+- **Breaking:** `ResamplingCropper.crop` raises `IndexError` for image indices on the CPU without an image. An index of -1
+  gave a crop of the last image with OpenCV and an empty one with PyTorch.
+
+### Fixed
+
+- `TorchSampler` reads the pixels of crops straight from the images. It copied all images into one `float32` canvas, four
+  times their memory, whose height cost precision: crops of the last of 500 images were off by up to 7 gray levels.
+- `WholePixelCropper.crop` took the wrong image for boxes of half precision, from index 257 with `bfloat16` and 2049 with
+  `float16`.
+
 ## [0.2.1] - 2026-12-28
 
 ### Fixed

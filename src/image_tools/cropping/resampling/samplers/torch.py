@@ -1,5 +1,4 @@
 import torch
-import torch.nn.functional as functional
 from image_container import ImageBatch
 
 from ....size import ImageSize
@@ -9,15 +8,13 @@ class TorchSampler:
     """
     Computes the pixels of crops on the device of the images, all crops of all images in one call.
 
-    The images are placed in one zero canvas, each followed by a zero row and column, and the canvas is viewed as a
-    single tall image, so one call samples crops of any number of images of any sizes; samples a full pixel or more
-    outside their own image are masked, which reproduces a constant border exactly.
+    Each crop pixel blends the four image pixels around its source position, read straight from the ``uint8`` images, so
+    neither the number nor the size of the images costs memory or precision. A neighbor outside its own image, padding
+    included, counts as ``fill_value``.
 
-    Crop pixel ``(x', y')`` is sampled at image pixel ``A @ (x', y', 1)`` with OpenCV's convention that integer
-    coordinates are pixel centers, which ``align_corners=False`` expresses as ``(2 x + 1) / W - 1``. Bilinear
-    interpolation with a zero border then equals ``cv2.warpAffine`` with ``INTER_LINEAR`` and a constant border, up to
-    OpenCV's 1/32-pixel quantization of source positions; pixels outside the image take ``fill_value``, since sampling
-    ``image - fill_value`` with a zero border and adding it back is the same as a constant border of that value.
+    Crop pixel ``(x', y')`` is sampled at image pixel ``A @ (x', y', 1)``, where integer coordinates are pixel centers.
+    This equals ``cv2.warpAffine`` with ``INTER_LINEAR`` and a constant border, up to OpenCV's 1/32-pixel quantization
+    of source positions.
     """
 
     @staticmethod
@@ -54,31 +51,35 @@ class TorchSampler:
         count: int = int(crop_to_image.shape[0])
         if count == 0:
             return torch.empty((0, 3, size.height, size.width), dtype=torch.float32, device=device)
-        canvas: torch.Tensor = TorchSampler._canvas(images, fill_value)
-        image_count, _, slot_height, slot_width = canvas.shape
-        tall: torch.Tensor = canvas.permute(1, 0, 2, 3).reshape(1, 3, image_count * slot_height, slot_width)
-        matrices: torch.Tensor = crop_to_image.to(device=device, dtype=torch.float32)
+        matrices: torch.Tensor = crop_to_image.to(device=device, dtype=torch.float32)[..., None, None]
         xs: torch.Tensor = torch.arange(size.width, dtype=torch.float32, device=device)
-        ys: torch.Tensor = torch.arange(size.height, dtype=torch.float32, device=device)
-        grid_y, grid_x = torch.meshgrid(ys, xs, indexing="ij")
-        points: torch.Tensor = torch.stack((grid_x, grid_y, torch.ones_like(grid_x)), dim=-1)
-        source: torch.Tensor = torch.einsum("mij,hwj->mhwi", matrices, points)
-        own_sizes: torch.Tensor = images.device_sizes[image_indices].to(torch.float32)[:, None, None, :]
-        is_inside: torch.Tensor = ((source > -1.0) & (source < own_sizes)).all(dim=-1)
-        row_offsets: torch.Tensor = (image_indices.to(torch.float32) * slot_height)[:, None, None]
-        tall_x: torch.Tensor = (2.0 * source[..., 0] + 1.0) / slot_width - 1.0
-        tall_y: torch.Tensor = (2.0 * (source[..., 1] + row_offsets) + 1.0) / (image_count * slot_height) - 1.0
-        grid: torch.Tensor = torch.stack((tall_x, tall_y), dim=-1).reshape(1, count * size.height, size.width, 2)
-        sampled: torch.Tensor = functional.grid_sample(
-            tall, grid, mode="bilinear", padding_mode="zeros", align_corners=False
+        ys: torch.Tensor = torch.arange(size.height, dtype=torch.float32, device=device)[:, None]
+        source: torch.Tensor = matrices[:, :, 0] * xs + matrices[:, :, 1] * ys + matrices[:, :, 2]
+        last: torch.Tensor = images.device_sizes[image_indices].to(torch.float32)[..., None, None] - 1.0
+        near: torch.Tensor = source.floor()
+        far: torch.Tensor = near + 1.0
+        # Neighbors outside the image have no weight, so that only the fill value remains, and look up any pixel of it.
+        near_weights: torch.Tensor = torch.where((near >= 0.0) & (near <= last), far - source, 0.0)
+        far_weights: torch.Tensor = torch.where((far >= 0.0) & (far <= last), source - near, 0.0)
+        # Pixels are looked up by their position in memory, in 32 bits where those reach, which is the fastest way.
+        slot_height, slot_width = images.pixels.shape[2:]
+        pixels: torch.Tensor = images.pixels.reshape(-1)
+        position_type: torch.dtype = torch.int32 if pixels.numel() <= torch.iinfo(torch.int32).max else torch.int64
+        near_x, near_y = TorchSampler._inside(near, last).to(position_type)[:, :, None].unbind(dim=1)
+        far_x, far_y = TorchSampler._inside(far, last).to(position_type)[:, :, None].unbind(dim=1)
+        channels: torch.Tensor = torch.arange(3, dtype=position_type, device=device)[:, None, None]
+        slots: torch.Tensor = image_indices.to(position_type)[:, None, None, None] * 3 + channels
+        crops: torch.Tensor = torch.full(
+            (count, 3, size.height, size.width), fill_value, dtype=torch.float32, device=device
         )
-        crops: torch.Tensor = sampled.reshape(3, count, size.height, size.width).permute(1, 0, 2, 3)
-        crops = torch.where(is_inside[:, None], crops, 0.0) + fill_value
-        return torch.round(crops).clamp(0.0, 255.0).contiguous()
+        for y, weight_y in ((near_y, near_weights[:, 1:]), (far_y, far_weights[:, 1:])):
+            rows: torch.Tensor = (slots * slot_height + y) * slot_width
+            for x, weight_x in ((near_x, near_weights[:, :1]), (far_x, far_weights[:, :1])):
+                values: torch.Tensor = pixels.index_select(0, (rows + x).reshape(-1)).view(crops.shape)
+                crops.addcmul_(values.to(torch.float32) - fill_value, weight_x * weight_y)
+        return crops.round_().clamp_(0.0, 255.0)
 
     @staticmethod
-    def _canvas(images: ImageBatch, fill_value: float) -> torch.Tensor:
-        values: torch.Tensor = images.pixels.float() - fill_value
-        if images.is_padded:
-            values = torch.where(images.valid_mask()[:, None], values, 0.0)
-        return functional.pad(values, (0, 1, 0, 1))
+    def _inside(positions: torch.Tensor, last: torch.Tensor) -> torch.Tensor:
+        # Positions that are not a number, which no limit changes, become the first one.
+        return positions.clamp(min=0.0).minimum(last).nan_to_num(nan=0.0)
