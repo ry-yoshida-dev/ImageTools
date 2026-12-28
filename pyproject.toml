@@ -8,7 +8,7 @@ version = "0.1.1"
 authors = [
   { name = "Ryuto Yoshida" },
 ]
-description = "Image tools for PIL images, NumPy arrays, PyTorch tensors and image containers: a validated image size, and resizing by scale, size, side or padding."
+description = "Image tools for PIL images, NumPy arrays, PyTorch tensors and image containers: a validated image size, resizing by scale, size, side or padding, and cropping of boxes."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -20,7 +20,8 @@ classifiers = [
 ]
 dependencies = [
     "array-type>=0.1.0",
-    "image-container>=0.4.0",
+    "geometry>=0.3.0",
+    "image-container>=0.5.0",
     "numpy>=2.2",
     "opencv-contrib-python>=4.9",
     "pillow>=10.1",
@@ -78,7 +79,7 @@ convention = "numpy"
 
 [tool.uv]
 exclude-newer = "7 days"
-exclude-newer-package = {array-type = false, dataclass-initializer = false, image-container = false}
+exclude-newer-package = {array-type = false, cartesian-axis-3d = false, dataclass-initializer = false, geometry = false, handedness-rotation = false, image-container = false, rotation = false, units = false}
 
 [[tool.uv.index]]
 name = "ry-yoshida-dev"
@@ -87,4 +88,5 @@ url = "https://ry-yoshida-dev.github.io/python-index/simple/"
 [tool.uv.sources]
 array-type = {index = "ry-yoshida-dev"}
 dataclass-initializer = {index = "ry-yoshida-dev"}
+geometry = {index = "ry-yoshida-dev"}
 image-container = {index = "ry-yoshida-dev"}

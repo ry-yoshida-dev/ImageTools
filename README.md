@@ -2,7 +2,7 @@
 
 ## Overview
 
-`image_tools` holds what every package that works with images needs, whatever the images are for: `ImageSize`, the validated width and height of an image, and resizing. The resizers take PIL images, the containers of [ImageContainer](https://github.com/ry-yoshida-dev/ImageContainer), NumPy arrays of shape (H, W) or (H, W, C) and PyTorch tensors of shape (..., C, H, W), and return the same type; tensors stay on their device.
+`image_tools` holds what every package that works with images needs, whatever the images are for: `ImageSize`, the validated width and height of an image, resizing, and cropping of boxes. The resizers take PIL images, the containers of [ImageContainer](https://github.com/ry-yoshida-dev/ImageContainer), NumPy arrays of shape (H, W) or (H, W, C) and PyTorch tensors of shape (..., C, H, W), and return the same type; tensors stay on their device.
 
 | Resizer | Size of the result | Aspect ratio |
 | ------- | ------------------ | ------------ |
@@ -42,4 +42,17 @@ place = resizer.placement(ImageSize(width=1920, height=1080))
 x, y = (x - place.left) / place.scale_x, (y - place.top) / place.scale_y
 ```
 
-See [resizing](src/image_tools/resizing/README.md).
+Cut boxes out of an `ImageBatch` of `image_container`, with `boxes` as a `Boxes2D` of [Geometry](https://github.com/ry-yoshida-dev/Geometry) and the image of each in `image_indices`:
+
+```python
+from image_tools import CropRegions, ImageSize, ResamplingCropper, WholePixelCropper
+
+crops = WholePixelCropper.crop(images, boxes, image_indices)  # unchanged pixels, one (3, h, w) tensor per box
+
+cropper = ResamplingCropper(size=ImageSize(width=192, height=256))
+regions = CropRegions.from_boxes(boxes, cropper.size, padding=1.25)
+batch = cropper.crop(images, regions, image_indices, images.device)  # (N, 3, 256, 192)
+image_points = regions.points_to_image(crop_points, cropper.size)  # (N, K, 2), crop -> image pixels
+```
+
+See [resizing](src/image_tools/resizing/README.md) and [cropping](src/image_tools/cropping/README.md).

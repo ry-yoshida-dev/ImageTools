@@ -7,6 +7,16 @@ the API.
 
 ## [Unreleased]
 
+### Added
+
+- `WholePixelCropper`, which cuts boxes out of images without resizing them.
+- `ResamplingCropper`, `CropRegions`, `CropAlignment`, `SamplingLibrary`, `OpenCvSampler` and `TorchSampler`, moved here
+  from `pose_estimation.input_sampling`: regions of images brought to one size, and points mapped back.
+
+### Changed
+
+- `geometry` is installed, whose `Boxes2D` holds the boxes to crop.
+
 ## [0.1.1] - 2026-12-28
 
 ### Fixed
