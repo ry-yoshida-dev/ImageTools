@@ -7,6 +7,8 @@ the API.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
 ### Changed
 
 - **Breaking:** `WholePixelCropper.crop` raises `ValueError` for boxes with coordinates that are not numbers, which gave
