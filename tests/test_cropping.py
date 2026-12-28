@@ -103,6 +103,12 @@ def test_whole_pixel_crops_need_an_image_index_per_box() -> None:
         WholePixelCropper.crop(ImageBatch.from_tensors(image_tensors()), boxes(), torch.tensor([0]))
 
 
+@pytest.mark.parametrize("index", [-1, 3])
+def test_whole_pixel_crops_refuse_an_index_without_an_image(index: int) -> None:
+    with pytest.raises(IndexError, match="image_indices"):
+        WholePixelCropper.crop(ImageBatch.from_tensors(image_tensors()), boxes(), torch.tensor([0, 1, 2, index, 0]))
+
+
 @pytest.mark.parametrize("alignment", list(CropAlignment))
 def test_maps_are_inverse_and_place_centers(alignment: CropAlignment) -> None:
     regions: CropRegions = CropRegions.from_boxes(boxes(), SIZE, 1.25)

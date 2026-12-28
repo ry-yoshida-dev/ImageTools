@@ -36,6 +36,8 @@ class WholePixelCropper:
         ------
         ValueError
             If ``boxes`` does not have shape (N, 4) or ``image_indices`` shape (N,).
+        IndexError
+            If an image index is negative or not below the number of images.
         """
         if boxes.value.ndim != 2 or image_indices.shape != boxes.value.shape[:1]:
             raise ValueError(
@@ -45,6 +47,11 @@ class WholePixelCropper:
         corners: torch.Tensor = boxes.to_format(Box2DFormat.XYXY)
         table: Float64Array = torch.cat((image_indices.unsqueeze(1).to(corners), corners), dim=1).cpu().double().numpy()
         indices: Int64Array = table[:, 0].astype(np.int64)
+        image_count: int = len(images.sizes)
+        if np.any((indices < 0) | (indices >= image_count)):
+            raise IndexError(
+                f"image_indices must be from 0 to {image_count - 1}. got {indices.min()} to {indices.max()}"
+            )
         # Clipped before the conversion to integers, which infinite and huge coordinates do not have.
         bounds: Float64Array = np.nan_to_num(table[:, 1:], nan=0.0)
         sizes: Int64Array = images.sizes[indices]
