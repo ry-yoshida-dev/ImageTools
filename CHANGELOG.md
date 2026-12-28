@@ -7,6 +7,8 @@ the API.
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-28
+
 ### Fixed
 
 - `WholePixelCropper.crop` raises `IndexError` for a negative image index, which cropped the box out of the images
