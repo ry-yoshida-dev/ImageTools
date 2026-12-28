@@ -17,7 +17,7 @@
 Requires Python 3.12+.
 
 ```bash
-pip install image-tools --extra-index-url https://ry-yoshida-dev.github.io/python-index/simple/
+uv pip install image-tools --extra-index-url https://ry-yoshida-dev.github.io/python-index/simple/
 ```
 
 ## Usage
