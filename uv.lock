@@ -263,7 +263,7 @@ wheels = [
 
 [[package]]
 name = "image-container"
-version = "0.5.1"
+version = "0.5.2"
 source = { registry = "https://ry-yoshida-dev.github.io/python-index/simple/" }
 dependencies = [
     { name = "numpy" },
@@ -272,9 +272,9 @@ dependencies = [
     { name = "pillow-heif" },
     { name = "torch" },
 ]
-sdist = { url = "https://github.com/ry-yoshida-dev/ImageContainer/releases/download/v0.5.1/image_container-0.5.1.tar.gz", hash = "sha256:4741acdc0d089d20004b95e8a4cbaa164648438626983d3fb14fba506c1170a5" }
+sdist = { url = "https://github.com/ry-yoshida-dev/ImageContainer/releases/download/v0.5.2/image_container-0.5.2.tar.gz", hash = "sha256:5fcf668af5393afaddd0816bd7e5ca989dbe248d4a68052f0826bdd69ad20212" }
 wheels = [
-    { url = "https://github.com/ry-yoshida-dev/ImageContainer/releases/download/v0.5.1/image_container-0.5.1-py3-none-any.whl", hash = "sha256:59bf43f14be3b48ac2628ca39861dfecf57addf6e08a0ced913a9ebd1af6167b" },
+    { url = "https://github.com/ry-yoshida-dev/ImageContainer/releases/download/v0.5.2/image_container-0.5.2-py3-none-any.whl", hash = "sha256:928cfcd001973bc321c02839e3e86550dc1b8eeb247e78861b276034ec0d3d3c" },
 ]
 
 [[package]]
