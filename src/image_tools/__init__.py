@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 from .size import ImageSize
 
 if TYPE_CHECKING:
+    from .channels import ChannelConverter
     from .cropping import (
         CropAlignment,
         CropRegions,
@@ -29,6 +30,7 @@ if TYPE_CHECKING:
 
 # Imported on first access, so that ``ImageSize`` loads neither PyTorch nor OpenCV.
 _LAZY_MODULES: dict[str, str] = {
+    "ChannelConverter": ".channels",
     "ContentPosition": ".resizing",
     "CropAlignment": ".cropping",
     "CropRegions": ".cropping",
@@ -50,6 +52,7 @@ _LAZY_MODULES: dict[str, str] = {
 }
 
 __all__ = [
+    "ChannelConverter",
     "ContentPosition",
     "CropAlignment",
     "CropRegions",
@@ -73,7 +76,7 @@ __all__ = [
 
 
 def __getattr__(name: str) -> object:
-    """Import the croppers and resizers on first use."""
+    """Import everything but ``ImageSize`` on first use."""
     module_name: str | None = _LAZY_MODULES.get(name)
     if module_name is None:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
