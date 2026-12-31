@@ -7,6 +7,8 @@ the API.
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
 ### Added
 
 - `ChannelConverter`: grayscale, BGR and BGRA arrays to grayscale or BGR, moved here from ImageKeypoint.
