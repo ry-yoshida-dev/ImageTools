@@ -2,7 +2,7 @@
 
 ## Overview
 
-`image_tools` holds what every package that works with images needs, whatever the images are for: `ImageSize`, the validated width and height of an image, resizing, and cropping of boxes. The resizers take PIL images, the containers of [ImageContainer](https://github.com/ry-yoshida-dev/ImageContainer), NumPy arrays of shape (H, W) or (H, W, C) and PyTorch tensors of shape (..., C, H, W), and return the same type; tensors stay on their device.
+`image_tools` holds what every package that works with images needs, whatever the images are for: `ImageSize`, the validated width and height of an image, resizing, cropping of boxes, and conversion of channels. The resizers take PIL images, the containers of [ImageContainer](https://github.com/ry-yoshida-dev/ImageContainer), NumPy arrays of shape (H, W) or (H, W, C) and PyTorch tensors of shape (..., C, H, W), and return the same type; tensors stay on their device.
 
 | Resizer | Size of the result | Aspect ratio |
 | ------- | ------------------ | ------------ |
@@ -55,4 +55,13 @@ batch = cropper.crop(images, regions, image_indices, images.device)  # (N, 3, 25
 image_points = regions.points_to_image(crop_points, cropper.size)  # (N, K, 2), crop -> image pixels
 ```
 
-See [resizing](src/image_tools/resizing/README.md) and [cropping](src/image_tools/cropping/README.md).
+Bring an array in the channel order of OpenCV to the channels an algorithm needs:
+
+```python
+from image_tools import ChannelConverter
+
+gray = ChannelConverter.to_grayscale(image)  # grayscale, BGR or BGRA -> (H, W)
+color = ChannelConverter.to_bgr(image)  # grayscale, BGR or BGRA -> (H, W, 3)
+```
+
+See [resizing](src/image_tools/resizing/README.md), [cropping](src/image_tools/cropping/README.md) and [channels](src/image_tools/channels/README.md).

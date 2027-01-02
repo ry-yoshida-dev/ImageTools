@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "image-tools"
-version = "0.3.0"
+version = "0.4.0"
 authors = [
   { name = "Ryuto Yoshida" },
 ]
-description = "Image tools for PIL images, NumPy arrays, PyTorch tensors and image containers: a validated image size, resizing by scale, size, side or padding, and cropping of boxes."
+description = "Image tools for PIL images, NumPy arrays, PyTorch tensors and image containers: a validated image size, resizing by scale, size, side or padding, cropping of boxes, and conversion of channels."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
